@@ -37,10 +37,10 @@ pip install -r requirements.txt
 ### 2. Download the Harud v12 GGUF model (free from GitHub Releases)
 
 ```bash
-mkdir -p models
-curl -L -o models/kashmiri-svara-v12.Q4_K_M.gguf \
-  https://github.com/ibrahimshahhh-tech/harud/releases/download/v12/kashmiri-svara-v12.Q4_K_M.gguf
+./download_model.sh
 ```
+
+This fetches the split `v12` release assets (`part-aa`, `part-ab`, `part-ac`), reassembles `models/kashmiri-svara-v12.Q4_K_M.gguf` (1.95 GiB), and verifies its SHA-256 checksum automatically.
 
 ### 3. Synthesize Kashmiri speech from the CLI
 
