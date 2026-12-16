@@ -1,0 +1,62 @@
+# Secrets & local environment
+.env
+.env.*
+!.env.example
+out/brain.json
+kaggle.json
+*credentials*.json
+
+# Local runtime, virtualenvs & editor artifacts
+.venv/
+.claude/
+.wrangler/
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+*.log
+
+# External drive symlink & large local data / outputs
+data
+models/
+ckpt/
+out/
+matcha/
+shorts/
+songs/
+story/
+site/backups/
+
+# Large model weights, checkpoints & datasets (hosted via GitHub Releases)
+*.gguf
+*.gguf.*
+*.safetensors
+*.parquet
+*.pt
+*.pth
+*.ckpt
+*.bin
+*.onnx
+*.tar
+*.tar.gz
+*.tgz
+*.zip
+*.7z
+
+# Kaggle dataset staging & build scratch folders
+kaggle/naar_ds/
+kaggle/lora_ds/
+kaggle/lora_ds_v8/
+kaggle/eval_ds/
+kaggle/svara_ds/
+kaggle/presenter_ds/
+kaggle/code_build/
+kaggle/code_ds/
+kaggle/out_v1/
+kaggle/out_v2/
+kaggle/out_v3/
+kaggle/out_v4/
+
+# Pre-refactor backup files
+harud.pre_names
+site/*.pre_*.py

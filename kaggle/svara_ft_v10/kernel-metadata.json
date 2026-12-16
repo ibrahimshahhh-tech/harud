@@ -1,0 +1,20 @@
+{
+  "id": "ibrahimjavaidshah/harud-v10-speaker",
+  "title": "harud-v10-speaker",
+  "code_file": "svara_ft_v10.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_tpu": "false",
+  "enable_internet": "true",
+  "machine_shape": "NvidiaTeslaT4",
+  "dataset_sources": [
+    "ibrahimjavaidshah/kashmiri-rasa-snac"
+  ],
+  "competition_sources": [],
+  "kernel_sources": [
+    "ibrahimjavaidshah/kashmiri-svara-ft"
+  ],
+  "model_sources": []
+}

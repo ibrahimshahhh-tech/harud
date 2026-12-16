@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""Lightweight Mac CLI for Kaggle-hosted Harud Brain (zero local RAM/CPU)."""
+import json, os, re, subprocess, sys, urllib.request
+
+KERNEL = "ibrahimjavaidshah/harud-brain"
+CACHE = "/tmp/harud_brain_conn.json"
+KAGGLE = os.path.expanduser("~/.local/bin/kaggle")
+
+
+def fetch_conn(refresh=False):
+    if not refresh and os.path.exists(CACHE):
+        try:
+            d = json.load(open(CACHE))
+            urllib.request.urlopen(urllib.request.Request(d["url"], headers={"X-Key": d["key"]}), timeout=5)
+            return d
+        except Exception:
+            pass
+    out = subprocess.check_output([KAGGLE, "kernels", "logs", KERNEL], text=True, stderr=subprocess.STDOUT)
+    urls = re.findall(r"BRAIN_URL\s+(https://\S+)", out)
+    keys = re.findall(r"BRAIN_KEY\s+(\S+)", out)
+    if not urls or not keys:
+        raise RuntimeError(f"Harud Brain not ready on Kaggle yet. Check: {KAGGLE} kernels status {KERNEL}")
+    d = {"url": urls[-1], "key": keys[-1]}
+    json.dump(d, open(CACHE, "w"))
+    return d
+
+
+def ask(conn, messages):
+    req = urllib.request.Request(
+        conn["url"] + "/chat",
+        data=json.dumps({"messages": messages, "lang": "en", "mode": "cli"}).encode(),
+        headers={"Content-Type": "application/json", "X-Key": conn["key"]},
+    )
+    return json.load(urllib.request.urlopen(req, timeout=120))
+
+
+def main():
+    conn = fetch_conn()
+    if len(sys.argv) > 1:
+        q = " ".join(sys.argv[1:])
+        res = ask(conn, [{"role": "user", "content": q}])
+        print(res["english"])
+        return
+    print(f"Connected to Harud Brain on Kaggle ({conn['url']}). Type 'exit' to quit.")
+    hist = []
+    while True:
+        try:
+            q = input("\nharud> ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            break
+        if not q or q.lower() in ("exit", "quit"):
+            break
+        hist.append({"role": "user", "content": q})
+        res = ask(conn, hist)
+        ans = res["english"]
+        print(f"\n{ans}")
+        hist.append({"role": "assistant", "content": ans})
+
+
+if __name__ == "__main__":
+    main()

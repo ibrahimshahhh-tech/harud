@@ -1,0 +1,15 @@
+{
+  "id": "ibrahimshahhh/kashmiri-cpu-qa-synth-s1",
+  "title": "kashmiri-cpu-qa-synth-s1",
+  "code_file": "cpu_ks_qa.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "false",
+  "enable_gpu": "false",
+  "enable_tpu": "false",
+  "enable_internet": "true",
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}

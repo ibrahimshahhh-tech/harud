@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" role="img" aria-label="Harud App Icon">
+  <defs>
+    <linearGradient id="bgDark" x1="20" y1="16" x2="236" y2="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E1A17"/>
+      <stop offset="100%" stop-color="#12100E"/>
+    </linearGradient>
+    <linearGradient id="leafApp" x1="128" y1="36" x2="128" y2="176" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F2AC4B"/>
+      <stop offset="50%" stop-color="#D4572A"/>
+      <stop offset="100%" stop-color="#9A2D15"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="58" fill="url(#bgDark)"/>
+  <rect x="9.5" y="9.5" width="237" height="237" rx="56.5" stroke="#332C26" stroke-width="3"/>
+
+  <!-- Geometric Chinar Leaf -->
+  <path d="M128 38
+           C137.5 60, 148 74.5, 148 90.5
+           C157.5 82.5, 175 74.5, 193.5 77
+           C188 95.5, 180 109, 165.5 117
+           C179 122.5, 191 133, 197.5 146.5
+           C177.5 152, 156 148, 140 137.5
+           L134.5 160
+           C132 165.5, 124 165.5, 121.5 160
+           L116 137.5
+           C100 148, 78.5 152, 58.5 146.5
+           C65 133, 77 122.5, 90.5 117
+           C76 109, 68 95.5, 62.5 77
+           C81 74.5, 98.5 82.5, 108 90.5
+           C108 74.5, 118.5 60, 128 38 Z"
+        fill="url(#leafApp)"/>
+  <path d="M128 65 V172 M128 115 L82 91 M128 115 L174 91 M128 128 L77 137 M128 128 L179 137"
+        stroke="#171412" stroke-width="4.5" stroke-linecap="round" opacity="0.35"/>
+
+  <!-- Dal Lake Acoustic Ripples -->
+  <path d="M70 182 C90 196, 166 196, 186 182" stroke="#4DB6AC" stroke-width="8" stroke-linecap="round"/>
+  <path d="M48 202 C78 221, 178 221, 208 202" stroke="#2D8A8E" stroke-width="5.5" stroke-linecap="round" opacity="0.65"/>
+</svg>

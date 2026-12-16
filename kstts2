@@ -1,0 +1,35 @@
+#!/bin/zsh
+# Kashmiri TTS on this Mac (our svara fine-tune, GGUF via llama.cpp Metal + SNAC).
+# usage: kstts2 "کٲشُر متن" [-o out.wav] [--voice male|female|"Kashmiri (Male 2)"] [--emotion happy|sad|anger|fear|surprise|disgust]
+#        [--model v6|v5|/path/to.gguf] [--temp 0.4] [--play]
+set -e
+ROOT="${0:A:h}"
+MODELS=/Volumes/T7/kashmiri-tts-data/models
+text=""; out="out.wav"; voice="Kashmiri (Male)"; emotion=""; model="v6"; temp="0.4"; play=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -o|--out) out="$2"; shift 2;;
+    --voice) case "$2" in male) voice="Kashmiri (Male)";; female) voice="Kashmiri (Female)";; *) voice="$2";; esac; shift 2;;
+    --emotion|--style) emotion="$2"; shift 2;;
+    --model) model="$2"; shift 2;;
+    --temp) temp="$2"; shift 2;;
+    --play) play=1; shift;;
+    -h|--help) sed -n 2,5p "$0"; exit 0;;
+    *) text="$1"; shift;;
+  esac
+done
+[ -n "$text" ] || { echo "kstts2: give the Kashmiri text as the first argument" >&2; exit 1; }
+case "$model" in
+  v6) gguf="$MODELS/svara_v6/kashmiri-svara-v6.Q8_0.gguf";;
+  v5) gguf="$MODELS/svara_v5/kashmiri-svara-v5.Q8_0.gguf";;
+  *) gguf="$model";;
+esac
+[ -f "$gguf" ] || { echo "kstts2: model not found: $gguf (is the T7 mounted?)" >&2; exit 1; }
+tmp=$(mktemp -d); printf 'say\t%s\n' "$text" > "$tmp/lines.tsv"
+args=(--gguf "$gguf" --out "$tmp" --speaker "$voice" --temp "$temp")
+[ -n "$emotion" ] && args+=(--style "$emotion")
+PYTHONWARNINGS=ignore "$ROOT/.venv/bin/python" -I "$ROOT/yemberzal_say.py" "${args[@]}" "$tmp/lines.tsv" 2>&1 | grep -v -i warn | sed 's/^say: //'
+mv "$tmp/say.wav" "$out"; rm -rf "$tmp"
+echo "$out"
+[ $play = 1 ] && afplay "$out"
+exit 0

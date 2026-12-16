@@ -1,0 +1,22 @@
+{
+ "id": "ibrahimjavaidshah/kashmiri-svara-sweep",
+ "title": "kashmiri-svara-sweep",
+ "code_file": "infer_sweep.py",
+ "language": "python",
+ "kernel_type": "script",
+ "is_private": "true",
+ "enable_gpu": "true",
+ "enable_tpu": "false",
+ "enable_internet": "true",
+ "machine_shape": "NvidiaTeslaT4",
+ "dataset_sources": [
+  "ibrahimjavaidshah/kashmiri-rasa-snac",
+  "ibrahimjavaidshah/kashmiri-svara-lora",
+  "ibrahimjavaidshah/kashmiri-tts-eval-wavs"
+ ],
+ "competition_sources": [],
+ "kernel_sources": [
+  "ibrahimjavaidshah/kashmiri-iv2-snac"
+ ],
+ "model_sources": []
+}

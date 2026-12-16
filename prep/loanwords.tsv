@@ -1,0 +1,10 @@
+# Harud pronunciation list: text as written <TAB> text as it should be read. Applied before synthesis (whole-word, case-insensitive).
+# Add a line whenever a borrowed word is read wrong (owner's note 15 Nov: "Covaxin both wrong"). Latin-script words are
+# common in news; give them a Kashmiri-script reading here. Lines starting with # are ignored.
+Covaxin	کوویکسین
+Covishield	کووی شیلڈ
+WhatsApp	واٹس ایپ
+Facebook	فیس بُک
+YouTube	یوٹیوب
+Google	گوگل
+کوویکینس	کوویکسِنس

@@ -1,0 +1,15 @@
+{
+  "id": "ibrahimshahhh/kashmiri-cpu-audio-harvest-s1",
+  "title": "kashmiri-cpu-audio-harvest-s1",
+  "code_file": "cpu_ks_harvest.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "false",
+  "enable_gpu": "false",
+  "enable_tpu": "false",
+  "enable_internet": "true",
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}

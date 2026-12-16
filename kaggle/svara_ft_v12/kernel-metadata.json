@@ -1,0 +1,23 @@
+{
+  "id": "ibrahimshahibz/harud-v12-speaker",
+  "title": "harud-v12-speaker",
+  "code_file": "svara_ft_v12.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "false",
+  "enable_gpu": "true",
+  "enable_tpu": "false",
+  "enable_internet": "true",
+  "machine_shape": "NvidiaTeslaT4",
+  "dataset_sources": [
+    "ibrahimjavaidshah/kashmiri-rasa-snac"
+  ],
+  "competition_sources": [],
+  "kernel_sources": [
+    "ibrahimjavaidshah/harud-v11-speaker",
+    "ibrahimjavaidshah/kashmiri-iv2-snac",
+    "ibrahimjavaidshah/kashmiri-hf-snac",
+    "ibrahimshahhh/kashmiri-songs-snac"
+  ],
+  "model_sources": []
+}

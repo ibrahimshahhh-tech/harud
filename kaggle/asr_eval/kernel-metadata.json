@@ -1,0 +1,1 @@
+{"id": "ibrahimjavaidshah/kashmiri-asr-eval", "title": "kashmiri-asr-eval", "code_file": "asr_eval.py", "language": "python", "kernel_type": "script", "is_private": "true", "enable_gpu": "false", "enable_tpu": "false", "enable_internet": "true", "dataset_sources": ["ibrahimjavaidshah/kashmiri-tts-eval-wavs"], "competition_sources": [], "kernel_sources": [], "model_sources": []}

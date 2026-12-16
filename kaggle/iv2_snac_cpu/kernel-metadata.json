@@ -1,0 +1,17 @@
+{
+ "id": "ibrahimjavaidshah/kashmiri-iv2-snac-cpu",
+ "title": "kashmiri-iv2-snac-cpu",
+ "code_file": "iv2_snac.py",
+ "language": "python",
+ "kernel_type": "script",
+ "is_private": "true",
+ "enable_gpu": "false",
+ "enable_tpu": "false",
+ "enable_internet": "true",
+ "dataset_sources": [
+  "ibrahimjavaidshah/kashmiri-tts-code"
+ ],
+ "competition_sources": [],
+ "kernel_sources": [],
+ "model_sources": []
+}

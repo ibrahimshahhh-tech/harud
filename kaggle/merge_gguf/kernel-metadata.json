@@ -1,0 +1,17 @@
+{
+  "id": "ibrahimjavaidshah/kashmiri-svara-gguf",
+  "title": "kashmiri-svara-gguf",
+  "code_file": "merge_gguf.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "true",
+  "enable_gpu": "false",
+  "enable_tpu": "false",
+  "enable_internet": "true",
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [
+    "ibrahimshahibz/harud-v12-speaker"
+  ],
+  "model_sources": []
+}

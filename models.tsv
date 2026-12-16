@@ -1,0 +1,8 @@
+# name	version	meaning	notes
+v12	v12	Harud v12	DEFAULT. refined studio + 63+ voices + 11 Kashmiri song collections
+naar	v9	fire (نار)	studio + 61 voices, trained audio embeddings; previous default
+kong	v8	saffron (کونگ)	studio-only second pass; best by ear in the v7-vs-v8 test
+boin	v7	chinar (بۄنۍ)	studio + 61 voices, first stage-2 model
+sheen	v6	snow (شیٖن)	older; used for the first history Short
+wular	v5	Wular lake (وُلر)	older
+sonth	v4	spring (سونٛتھ)	first svara fine-tune

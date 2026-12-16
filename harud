@@ -1,0 +1,48 @@
+#!/bin/zsh
+# Harud (ہَرُد): Kashmiri text-to-speech on this Mac (our fine-tune of svara-tts-v1; GGUF via llama.cpp Metal + SNAC).
+# usage: harud "کٲشُر متن" [-o out.wav] [--voice male|female|"Kashmiri (Male 2)"] [--emotion happy|sad|anger|fear|surprise|disgust]
+#        [--model v12|naar|kong|boin|sheen|wular|sonth (or v12, v9..v4, or /path/to.gguf)] [--temp 0.4] [--play]
+#        models: v12 (default), naar=v9, kong=v8, boin=v7, sheen=v6, wular=v5, sonth=v4 (see models.tsv)
+set -e
+ROOT="${0:A:h}"
+MODELS=/Volumes/T7/kashmiri-tts-data/models
+text=""; out="out.wav"; voice="Kashmiri (Male)"; emotion=""; model="v12"; temp="0.6"; play=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -o|--out) out="$2"; shift 2;;
+    --voice) case "$2" in male) voice="Kashmiri (Male)";; female) voice="Kashmiri (Female)";; *) voice="$2";; esac; shift 2;;
+    --emotion|--style) emotion="$2"; shift 2;;
+    --model) model="$2"; shift 2;;
+    --temp) temp="$2"; shift 2;;
+    --play) play=1; shift;;
+    -h|--help) sed -n 2,5p "$0"; exit 0;;
+    *) text="$1"; shift;;
+  esac
+done
+[ -n "$text" ] || { echo "harud: give the Kashmiri text as the first argument" >&2; exit 1; }
+# names -> versions (models.tsv); the smallest file present wins, to spare the 8 GB Mac's memory
+ver=$(awk -F'\t' -v m="$model" '!/^#/ && ($1==m || $2==m) {print $2}' "$ROOT/models.tsv")
+if [ -n "$ver" ]; then
+  gguf=""
+  for q in Q4_K_M Q6_K Q8_0; do
+    f="$ROOT/models/kashmiri-svara-$ver.$q.gguf"; [ -f "$f" ] && { gguf="$f"; break; }
+    f="$MODELS/svara_$ver/kashmiri-svara-$ver.$q.gguf"; [ -f "$f" ] && { gguf="$f"; break; }
+  done
+  [ -n "$gguf" ] || gguf="$ROOT/models/kashmiri-svara-$ver.Q4_K_M.gguf"
+else
+  gguf="$model"
+fi
+[ -f "$gguf" ] || { echo "harud: model not found: $gguf (download from GitHub Releases into models/ or mount T7)" >&2; exit 1; }
+need=$(( $(stat -f %z "$gguf") / 1048576 + 1536 ))
+free=$(vm_stat | awk '/page size of/ {ps=$8} /Pages (free|inactive|purgeable)/ {gsub("\\.","",$NF); n+=$NF} END {print int(n*ps/1048576)}')
+[ "$free" -ge "$need" ] || { echo "harud: only ${free} MB free, this model needs about ${need} MB. Close Chrome tabs or other apps first." >&2; exit 1; }
+tmp=$(mktemp -d); printf 'say\t%s\n' "$text" > "$tmp/lines.tsv"
+rep="1.1"
+case "$voice" in "Kashmiri (Male)"|"Kashmiri (Female)") ;; *) [ "$temp" = "0.4" ] && temp="0.75"; rep="1.3";;  esac  # extra voices need the livelier setting or they run on
+args=(--gguf "$gguf" --out "$tmp" --speaker "$voice" --temp "$temp" --rep "$rep")
+[ -n "$emotion" ] && args+=(--style "$emotion")
+PYTHONWARNINGS=ignore "$ROOT/.venv/bin/python" -I "$ROOT/yemberzal_say.py" "${args[@]}" "$tmp/lines.tsv" 2>&1 | grep -v -i warn | sed 's/^say: //'
+mv "$tmp/say.wav" "$out"; rm -rf "$tmp"
+echo "$out"
+[ $play = 1 ] && afplay "$out"
+exit 0

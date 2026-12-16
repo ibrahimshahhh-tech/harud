@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none" role="img" aria-label="Harud — Kashmiri Chinar &amp; Voice Ripple">
+  <defs>
+    <linearGradient id="chinarGrad" x1="48" y1="14" x2="48" y2="66" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E59A38"/>
+      <stop offset="52%" stop-color="#C84B24"/>
+      <stop offset="100%" stop-color="#962B14"/>
+    </linearGradient>
+    <linearGradient id="rippleGrad" x1="20" y1="68" x2="76" y2="78" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1A5E63" stop-opacity="0.35"/>
+      <stop offset="50%" stop-color="#1A5E63" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#1A5E63" stop-opacity="0.35"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="88" height="88" rx="24" fill="#FAF8F5"/>
+  <rect x="4.75" y="4.75" width="86.5" height="86.5" rx="23.25" stroke="#E5DFD5" stroke-width="1.5"/>
+
+  <!-- Geometric 5-lobe Chinar Leaf -->
+  <path d="M48 15
+           C51.5 23, 55.5 28.5, 55.5 34.5
+           C59 31.5, 65.5 28.5, 72.5 29.5
+           C70.5 36.5, 67.5 41.5, 62 44.5
+           C67 46.5, 71.5 50.5, 74 55.5
+           C66.5 57.5, 58.5 56, 52.5 52
+           L50.5 60.5
+           C49.5 62.5, 46.5 62.5, 45.5 60.5
+           L43.5 52
+           C37.5 56, 29.5 57.5, 22 55.5
+           C24.5 50.5, 29 46.5, 34 44.5
+           C28.5 41.5, 25.5 36.5, 23.5 29.5
+           C30.5 28.5, 37 31.5, 40.5 34.5
+           C40.5 28.5, 44.5 23, 48 15 Z"
+        fill="url(#chinarGrad)"/>
+
+  <!-- Subtle leaf veins + stem -->
+  <path d="M48 25 V65 M48 44 L31 35 M48 44 L65 35 M48 49 L29 52.5 M48 49 L67 52.5"
+        stroke="#FAF8F5" stroke-width="1.8" stroke-linecap="round" opacity="0.65"/>
+
+  <!-- Dal Lake Acoustic Voice Ripples -->
+  <path d="M27 68.5 C34 73.5, 62 73.5, 69 68.5" stroke="url(#rippleGrad)" stroke-width="3" stroke-linecap="round"/>
+  <path d="M19 75.5 C30 82.5, 66 82.5, 77 75.5" stroke="#1A5E63" stroke-width="2.2" stroke-linecap="round" opacity="0.45"/>
+</svg>

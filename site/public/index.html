@@ -1,0 +1,879 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Harud — ہَرُد · Kashmiri Neural Voice &amp; AI</title>
+<meta name="description" content="Open Kashmiri neural speech &amp; AI. 9.7% CER, 24 kHz SNAC synthesis, 63+ Valley voices, singing mode, and the Omni-Kashmir Kimi-K3 brain.">
+<link rel="icon" type="image/svg+xml" href="brand/harud-mark-small.svg">
+<link rel="apple-touch-icon" href="brand/harud-app-icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Noto+Nastaliq+Urdu:wght@400;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<style>
+:root{
+  /* Harud (Autumn in Kashmir) Palette */
+  --bg:#FAF8F5;
+  --bg-warm:#F3EFE8;
+  --bg-dark:#171412;
+  --bg-dark-2:#211C18;
+  --surface:rgba(255,255,255,.88);
+  --surface-solid:#FFFFFF;
+  --border:#E5DFD5;
+  --border-hi:#D4BFA8;
+  --ink:#171412;
+  --ink-2:#5A534A;
+  --ink-3:#8A8175;
+  --chinar:#C84B24;
+  --chinar-hi:#A63816;
+  --chinar-soft:#FBECE6;
+  --saffron:#E09132;
+  --saffron-soft:#FDF4E4;
+  --dal:#1A5E63;
+  --dal-hi:#124549;
+  --dal-soft:#E4F1F1;
+  --ok:#1E7E48;
+  --ok-soft:#E6F4EC;
+  --err:#C5221F;
+  --shadow-sm:0 1px 2px rgba(23,20,18,.05), 0 4px 12px rgba(23,20,18,.04);
+  --shadow-md:0 4px 16px rgba(23,20,18,.06), 0 18px 44px rgba(23,20,18,.08);
+  --shadow-lg:0 8px 24px rgba(23,20,18,.08), 0 28px 64px rgba(23,20,18,.12);
+  --serif:"Fraunces",Georgia,serif;
+  --display:"Plus Jakarta Sans","DM Sans",system-ui,-apple-system,sans-serif;
+  --body:"DM Sans",system-ui,-apple-system,sans-serif;
+  --ks:"Noto Nastaliq Urdu","Geeza Pro","Noto Naskh Arabic",serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+body{overflow-x:hidden}
+#stage{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;pointer-events:none;opacity:.85}
+main,footer{position:relative;z-index:2}
+.wrap{max-width:1200px;margin:0 auto;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+a{color:var(--chinar);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--chinar);outline-offset:3px;border-radius:10px}
+
+/* Top Navigation */
+.nav-wrap{
+  position:fixed;top:0;left:0;right:0;z-index:40;
+  background:rgba(250,248,245,.82);
+  backdrop-filter:blur(20px) saturate(1.3);-webkit-backdrop-filter:blur(20px) saturate(1.3);
+  border-bottom:1px solid rgba(229,223,213,.85);
+}
+.nav{max-width:1200px;margin:0 auto;height:66px;padding:0 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.nav-brand{display:flex;align-items:center;gap:11px;font:700 20px/1 var(--display);letter-spacing:-0.025em;color:var(--ink)}
+.nav-brand:hover{text-decoration:none}
+.nav-brand img{width:34px;height:34px;border-radius:10px}
+.nav-brand .ks-mini{font:400 19px/1.4 var(--ks);color:var(--chinar);padding-top:2px}
+.nav-links{display:flex;align-items:center;gap:2px}
+.nav-links a{padding:8px 13px;border-radius:999px;font-size:14px;font-weight:500;color:var(--ink-2);transition:background .18s,color .18s}
+.nav-links a:hover{background:var(--bg-warm);color:var(--ink);text-decoration:none}
+.nav-pill{
+  display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;
+  font-size:12.5px;font-weight:600;color:var(--ink);background:var(--surface-solid);
+  border:1px solid var(--border);white-space:nowrap;box-shadow:var(--shadow-sm);
+  transition:border-color .2s,transform .18s;
+}
+.nav-pill:hover{border-color:var(--border-hi);transform:translateY(-1px);text-decoration:none}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--saffron);animation:pulse 2s infinite}
+.dot.ok{background:var(--ok);box-shadow:0 0 0 3px var(--ok-soft)}
+.dot.err{background:var(--err);animation:none}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* Cards & Surfaces */
+.card{
+  background:var(--surface);
+  backdrop-filter:blur(20px) saturate(1.3);-webkit-backdrop-filter:blur(20px) saturate(1.3);
+  border:1px solid var(--border);border-radius:26px;box-shadow:var(--shadow-md);
+  transition:box-shadow .24s,border-color .24s,transform .24s;
+}
+.card:hover{box-shadow:var(--shadow-lg);border-color:var(--border-hi)}
+
+/* Split Hero + Voice Studio */
+.hero{padding:106px 0 68px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:36px;align-items:center}
+.tag-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.mtag{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;
+  font-size:12.5px;font-weight:600;background:var(--surface-solid);border:1px solid var(--border);
+  color:var(--ink-2);box-shadow:var(--shadow-sm);
+}
+.mtag.chinar{background:var(--chinar-soft);border-color:#F3C8B9;color:var(--chinar-hi)}
+.mtag.dal{background:var(--dal-soft);border-color:#BFE0E2;color:var(--dal)}
+.hero-title{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:16px}
+.hero-title .logo{width:76px;height:76px;filter:drop-shadow(0 10px 22px rgba(23,20,18,.12))}
+.hero-title h1{font:600 clamp(48px,6.4vw,80px)/0.95 var(--serif);letter-spacing:-0.03em;margin:0;color:var(--ink)}
+.hero-title .ks{font:400 clamp(32px,4.2vw,48px)/1.6 var(--ks);color:var(--chinar);direction:rtl}
+.lede{max-width:46ch;font-size:clamp(16.5px,1.65vw,19px);line-height:1.65;color:var(--ink-2);margin:0 0 24px}
+.lede b{color:var(--ink);font-weight:600}
+.hero-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:460px;margin-bottom:24px}
+.stat-mini{padding:12px 14px;border-radius:16px;background:var(--surface-solid);border:1px solid var(--border);box-shadow:var(--shadow-sm)}
+.stat-mini b{display:block;font:700 20px/1.1 var(--display);color:var(--ink);letter-spacing:-0.02em}
+.stat-mini span{font-size:12px;color:var(--ink-2)}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px}
+.btn-ghost{
+  display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;
+  font:600 14px/1.2 var(--display);color:var(--ink);background:var(--surface-solid);
+  border:1px solid var(--border);box-shadow:var(--shadow-sm);transition:all .18s;
+}
+.btn-ghost:hover{border-color:var(--border-hi);background:var(--bg-warm);text-decoration:none}
+
+/* Voice Studio Console */
+.console{padding:24px;display:grid;gap:14px;background:rgba(255,255,255,.94)}
+.console-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.console-head label{font:700 14.5px/1.2 var(--display);color:var(--ink);display:flex;align-items:center;gap:8px}
+.console-head label span{font:500 12px/1 var(--body);color:var(--dal);background:var(--dal-soft);padding:4px 9px;border-radius:999px}
+.eq{display:flex;align-items:flex-end;gap:3.5px;height:22px}
+.eq i{display:block;width:4px;height:5px;border-radius:4px;transition:height .08s linear}
+.eq i:nth-child(4n+1){background:var(--chinar)}
+.eq i:nth-child(4n+2){background:var(--saffron)}
+.eq i:nth-child(4n+3){background:var(--dal)}
+.eq i:nth-child(4n){background:#8F3B1B}
+.inp{
+  width:100%;min-height:74px;resize:vertical;background:var(--bg);border:1.5px solid var(--border);
+  border-radius:16px;color:var(--ink);font:400 17px/1.6 var(--body);padding:13px 16px;
+  transition:border-color .18s,background .18s,box-shadow .18s;
+}
+.inp:focus{border-color:var(--chinar);background:#fff;box-shadow:0 0 0 4px rgba(200,75,36,.10);outline:none}
+.inp::placeholder{color:var(--ink-3)}
+.ksbox{font:400 21px/2.1 var(--ks);direction:rtl;text-align:right;min-height:58px}
+.convert{display:none;gap:8px;padding:12px 14px;border-radius:16px;background:var(--saffron-soft);border:1px solid #F3DCAA}
+.convert.on{display:grid}
+.convert small{color:var(--ink-2);font-size:12.5px}
+.convert small b{color:var(--chinar-hi);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+select{
+  background:#fff;color:var(--ink);border:1px solid var(--border);border-radius:999px;
+  padding:9px 15px;font:500 14px/1.2 var(--body);max-width:100%;cursor:pointer;
+}
+select:focus{outline:none;border-color:var(--chinar)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{
+  background:#fff;border:1px solid var(--border);border-radius:999px;padding:6.5px 13px;
+  font-size:13px;font-weight:500;color:var(--ink-2);transition:all .16s;
+}
+.chip:hover{background:var(--bg-warm);color:var(--ink);border-color:var(--border-hi)}
+.chip[aria-pressed="true"]{background:var(--dal-soft);border-color:var(--dal);color:var(--dal-hi);font-weight:600}
+.chip.sing{border-color:#F3C8B9;color:var(--chinar-hi);background:var(--chinar-soft)}
+.chip.sing[aria-pressed="true"]{background:var(--chinar);border-color:var(--chinar);color:#fff}
+.speak,.ask{
+  background:var(--chinar);border:0;border-radius:999px;padding:11px 24px;
+  font:600 14.5px/1.2 var(--display);color:#fff;min-width:124px;
+  box-shadow:0 3px 10px rgba(200,75,36,.28);transition:background .16s,transform .16s,box-shadow .16s;
+}
+.speak{margin-left:auto}
+.speak:hover,.ask:hover{background:var(--chinar-hi);transform:translateY(-1px);box-shadow:0 8px 20px rgba(200,75,36,.34)}
+.speak[disabled],.ask[disabled]{opacity:.6;cursor:progress;transform:none}
+.status{font-size:13px;color:var(--ink-2);min-height:20px}
+.status.err{color:var(--err);font-weight:500}
+
+/* Sections */
+.band{padding:76px 0}
+.band.warm{background:var(--bg-warm);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.band.dark{
+  background:radial-gradient(1100px 520px at 85% 0%, rgba(200,75,36,.18), transparent 60%),
+             radial-gradient(900px 480px at 10% 100%, rgba(26,94,99,.22), transparent 60%),
+             var(--bg-dark);
+  color:#F7F3EC;
+}
+.eyebrow{display:inline-block;font:700 12px/1 var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--chinar);margin-bottom:10px}
+.band.dark .eyebrow{color:var(--saffron)}
+.band h2{font:600 clamp(28px,3.8vw,44px)/1.1 var(--serif);letter-spacing:-0.025em;margin:0 0 10px}
+.band .sub{max-width:62ch;color:var(--ink-2);font-size:16.5px;margin:0 0 32px}
+.band.dark .sub{color:#BDB4A7}
+
+/* Ask Harud (Dark Charcoal Brain Studio) */
+.chat-shell{
+  padding:22px;display:grid;gap:14px;
+  background:rgba(33,28,24,.88);border:1px solid rgba(255,255,255,.11);border-radius:26px;
+  box-shadow:0 24px 60px rgba(0,0,0,.35);
+}
+.starters{display:flex;flex-wrap:wrap;gap:8px}
+.starter{
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.13);color:#EDE7DD;
+  border-radius:999px;padding:7px 14px;font-size:13px;transition:all .16s;
+}
+.starter:hover{background:rgba(224,145,50,.18);border-color:var(--saffron);color:#fff}
+.thread{display:grid;gap:12px;max-height:380px;overflow:auto;padding-right:4px}
+.thread:empty::before{
+  content:"Ask a question in English, Kashlish, or Kashmiri — or pick a starter prompt above.";
+  color:#9E9487;font-size:14.5px;padding:18px 4px;display:block;
+}
+.msg{padding:14px 18px;border-radius:18px;max-width:86%;display:grid;gap:6px}
+.msg.you{margin-left:auto;background:rgba(200,75,36,.22);border:1px solid rgba(200,75,36,.42);color:#FAF6F0}
+.msg.harud{margin-right:auto;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#F7F3EC}
+.msg .ks{font:400 20px/2.05 var(--ks);direction:rtl;text-align:right;color:#FBE9D0}
+.msg .en{font-size:14px;color:#BDB4A7;border-top:1px solid rgba(255,255,255,.08);padding-top:6px}
+.msg .meta{display:flex;align-items:center;gap:10px;font-size:12px;color:#9E9487;margin-top:2px}
+.msg .meta .chip{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:#F7F3EC;padding:4px 11px;font-size:12px}
+.msg .meta .chip:hover{background:var(--chinar);border-color:var(--chinar)}
+.askrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.askrow .inp{flex:1 1 280px;min-height:48px;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:#fff}
+.askrow .inp:focus{background:rgba(255,255,255,.10);border-color:var(--saffron);box-shadow:0 0 0 3px rgba(224,145,50,.18)}
+.askrow .inp::placeholder{color:#9E9487}
+.askrow select{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:#fff}
+.askrow select option{color:var(--ink)}
+.brainline{font-size:13px;color:#BDB4A7;display:inline-flex;align-items:center;gap:6px}
+.brainline.err{color:#F28B82}
+
+/* Bento Benchmarks */
+.bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px}
+.bcard{padding:24px;display:grid;gap:10px;align-content:start}
+.b-4{grid-column:span 4}
+.b-12{grid-column:span 12}
+.kicker{font:700 12px/1 var(--display);letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3)}
+.big{font:700 clamp(34px,4vw,46px)/1 var(--display);letter-spacing:-0.035em;color:var(--ink)}
+.big.chinar{color:var(--chinar)}
+.big.dal{color:var(--dal)}
+.bcard p{margin:0;font-size:14.5px;color:var(--ink-2)}
+.spark{width:100%;height:82px;display:block}
+.arch-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:4px}
+.arch-item{padding:14px 16px;border-radius:16px;background:var(--bg);border:1px solid var(--border);display:grid;gap:5px}
+.arch-item b{font:700 14px/1.25 var(--display);display:flex;align-items:center;gap:8px}
+.adot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:0 0 auto}
+.arch-item span{font-size:13px;color:var(--ink-2);line-height:1.45}
+
+/* Listen & Compare */
+.list{display:grid;gap:10px}
+.li{
+  display:flex;align-items:center;gap:14px;padding:13px 16px;border-radius:18px;
+  background:var(--surface-solid);border:1px solid var(--border);box-shadow:var(--shadow-sm);
+}
+.play{
+  width:40px;height:40px;flex:0 0 auto;border-radius:50%;border:1px solid var(--border);
+  background:var(--bg);display:grid;place-items:center;transition:all .16s;
+}
+.play svg{width:14px;height:14px;fill:var(--ink)}
+.play:hover{border-color:var(--chinar);background:var(--chinar-soft)}
+.play.on{background:var(--chinar);border-color:var(--chinar)}
+.play.on svg{fill:#fff}
+.li .ks{font:400 20px/2.05 var(--ks);direction:rtl;text-align:right;flex:1}
+.tag{font:600 12px/1 var(--display);color:var(--ink-2);background:var(--bg-warm);padding:6px 11px;border-radius:999px;white-space:nowrap}
+.emos{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
+.cmp-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+.cmp{display:grid;gap:12px}
+.cmp-row{
+  display:grid;gap:10px;padding:16px 18px;border-radius:20px;
+  background:var(--surface-solid);border:1px solid var(--border);box-shadow:var(--shadow-sm);
+}
+.cmp-row .ks{font:400 20px/2.05 var(--ks);direction:rtl;text-align:right}
+.trio{display:flex;flex-wrap:wrap;gap:8px}
+.trio button{
+  background:var(--bg);border:1px solid var(--border);border-radius:999px;
+  padding:8px 15px;font:600 13.5px/1.2 var(--display);color:var(--ink);transition:all .16s;
+}
+.trio button:hover{border-color:var(--border-hi);background:var(--bg-warm)}
+.trio button.h{background:var(--dal-soft);border-color:#BFE0E2;color:var(--dal-hi)}
+.trio button.on{background:var(--chinar);border-color:var(--chinar);color:#fff}
+
+/* Voices */
+.vtools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:20px}
+.vsearch{
+  flex:1 1 240px;max-width:360px;background:#fff;border:1px solid var(--border);
+  border-radius:999px;padding:10px 16px;font:400 14.5px/1.2 var(--body);color:var(--ink);
+}
+.vsearch:focus{outline:none;border-color:var(--chinar)}
+.vgroup{font:700 13px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin:20px 0 10px}
+.voices{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.v{
+  display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;
+  background:var(--surface-solid);border:1px solid var(--border);box-shadow:var(--shadow-sm);
+}
+.v b{display:block;font:600 14.5px/1.25 var(--display);color:var(--ink)}
+.v small{display:block;font-size:12.5px;color:var(--ink-2);margin-top:2px}
+.use{margin-top:6px;background:none;border:0;padding:0;font:600 12.5px/1 var(--display);color:var(--chinar)}
+.use:hover{text-decoration:underline}
+.credits{margin-top:28px;font-size:13px;color:var(--ink-2);line-height:1.65;max-width:84ch}
+
+/* Footer */
+footer{padding:34px 0 46px;border-top:1px solid var(--border);background:var(--bg)}
+.foot-inner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;font-size:13.5px;color:var(--ink-2)}
+
+/* Reveal */
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
+.reveal.in{opacity:1;transform:none}
+
+@media (max-width:960px){
+  .hero-grid{grid-template-columns:1fr}
+  .b-4{grid-column:span 12}
+  .arch-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .nav-links{display:none}
+}
+@media (max-width:560px){
+  .arch-list,.hero-stats{grid-template-columns:1fr}
+  .speak{margin-left:0;width:100%}
+}
+</style>
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+
+<header class="nav-wrap">
+  <nav class="nav" aria-label="Primary">
+    <a class="nav-brand" href="#top">
+      <img src="brand/harud-mark-small.svg" alt="Harud logo">
+      <span>Harud</span>
+      <span class="ks-mini" lang="ks">ہَرُد</span>
+    </a>
+    <div class="nav-links">
+      <a href="#top">Studio</a>
+      <a href="#ask">Ask Harud</a>
+      <a href="#metrics">Benchmarks</a>
+      <a href="#listen">Listen</a>
+      <a href="#compare">Compare</a>
+      <a href="#voices">Voices</a>
+    </div>
+    <a href="#ask" class="nav-pill" id="nav-brain-pill">
+      <span class="dot" id="nav-dot"></span>
+      <span id="nav-brain-text">Connecting…</span>
+    </a>
+  </nav>
+</header>
+
+<main id="top">
+  <!-- Split Above-the-Fold Hero + Live Voice Studio -->
+  <section class="hero wrap">
+    <div class="hero-grid">
+      <div>
+        <div class="tag-row">
+          <span class="mtag chinar">Harud v11 · Q8_0 Studio Voice</span>
+          <span class="mtag dal">Omni-Kashmir Kimi-K3 Brain</span>
+          <span class="mtag">63+ Valley Voices · Singing</span>
+        </div>
+        <div class="hero-title">
+          <img class="logo" src="brand/harud-mark.svg" alt="Harud Chinar &amp; Voice Ripple emblem" width="76" height="76">
+          <h1>Harud</h1>
+          <span class="ks" lang="ks">ہَرُد</span>
+        </div>
+        <p class="lede">Open Kashmiri speech &amp; conversational AI—rooted in Kashmir's voice. Trained on every open Kashmiri speech corpus, classic Kashmir literature, and vocal-isolated folk songs.</p>
+        <div class="hero-stats">
+          <div class="stat-mini"><b>9.7%</b><span>Held-out CER</span></div>
+          <div class="stat-mini"><b>3.908</b><span>SNAC 24 kHz loss</span></div>
+          <div class="stat-mini"><b>0.87</b><span>Voice match</span></div>
+        </div>
+        <div class="hero-actions">
+          <a class="btn-ghost" href="#ask">Ask Harud Brain →</a>
+          <a class="btn-ghost" href="#voices">Browse 63+ Voices</a>
+        </div>
+      </div>
+
+      <form class="console card" id="console" autocomplete="off">
+        <div class="console-head">
+          <label for="say">Voice Studio <span>24 kHz SNAC</span></label>
+          <div class="eq" id="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <textarea id="say" class="inp" dir="auto" rows="2" placeholder="tuhi kati chiv?   or   تُہۍ کَتہِ چھِو؟"></textarea>
+        <div class="convert" id="convert">
+          <small id="convert-note">Read as Kashmiri. Edit it if a word came out wrong.</small>
+          <textarea id="ks" class="inp ksbox" lang="ks" rows="1" aria-label="Kashmiri text that will be spoken"></textarea>
+        </div>
+        <div class="row">
+          <select id="voice" aria-label="Voice"></select>
+          <div class="chips" id="emotions" role="group" aria-label="Emotion"></div>
+          <button class="speak" id="speak" type="submit">Speak</button>
+        </div>
+        <div class="status" id="status" role="status" aria-live="polite">Harud v11 (Q8_0, 24 kHz SNAC). A short sentence takes 10 to 30 seconds.</div>
+        <div class="row" id="outbar" style="display:none;align-items:center;gap:10px;padding-top:2px">
+          <button type="button" class="chip" id="replay-btn">Play again</button>
+          <a class="chip" id="dl-btn" download="harud-kashmiri.wav" href="#">Download WAV</a>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Ask Harud (Dark Chinar Charcoal Showcase) -->
+  <section class="band dark" id="ask">
+    <div class="wrap reveal">
+      <span class="eyebrow">Conversational AI · Kimi-K3 + Kashmir Literature</span>
+      <h2>Ask Harud</h2>
+      <p class="sub">Ask anything in Kashmiri, Kashlish, or English. Harud's Omni-Kashmir brain answers concisely, IndicTrans2 translates into Kashmiri, and Harud v11 Q8_0 reads it aloud.</p>
+      <div class="chat-shell">
+        <div class="starters" id="starters">
+          <button type="button" class="starter" data-q="What is Wular Lake?" data-lang="en">What is Wular Lake?</button>
+          <button type="button" class="starter" data-q="Who was Lal Ded?" data-lang="en">Who was Lal Ded?</button>
+          <button type="button" class="starter" data-q="kaeshur shair waniv" data-lang="kashlish">kaeshur shair waniv</button>
+          <button type="button" class="starter" data-q="کٲشِر زَبانہِ مُتعلِق کینٛہہ ؤنِو؟" data-lang="ks">کٲشِر زَبانہِ مُتعلِق کینٛہہ ؤنِو؟</button>
+        </div>
+        <div class="thread" id="thread"></div>
+        <form class="askrow" id="askform" autocomplete="off">
+          <textarea id="q" class="inp" dir="auto" rows="1" placeholder="Ask anything: What is Wular Lake?"></textarea>
+          <select id="qlang" aria-label="I am typing in">
+            <option value="kashlish">Kashlish</option>
+            <option value="ks">Kashmiri</option>
+            <option value="en">English</option>
+          </select>
+          <label class="brainline"><input type="checkbox" id="autospeak" checked> Read aloud</label>
+          <button class="ask" id="askbtn" type="submit">Ask</button>
+        </form>
+        <div class="brainline" id="brainline" role="status" aria-live="polite">Checking Harud's cloud brain…</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Benchmarks & Architecture -->
+  <section class="band" id="metrics">
+    <div class="wrap reveal">
+      <span class="eyebrow">Measured Performance · v11 &amp; Omni-Kashmir</span>
+      <h2>Built to be the clearest Kashmiri voice.</h2>
+      <p class="sub">Real telemetry across 50 held-out Kashmiri sentences, 2,488 studio-master polish steps, +3,504 HF spoken clips, and Demucs vocal-isolated Kashmiri folk songs.</p>
+
+      <div class="bento">
+        <div class="card bcard b-4">
+          <span class="kicker">SNAC 24 kHz Acoustic Loss</span>
+          <div class="big chinar">3.908</div>
+          <svg class="spark" viewBox="0 0 320 82" aria-label="SNAC loss curve from 4.15 to 3.908">
+            <defs>
+              <linearGradient id="gline" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#1A5E63"/><stop offset="55%" stop-color="#E09132"/><stop offset="100%" stop-color="#C84B24"/>
+              </linearGradient>
+              <linearGradient id="gfill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(200,75,36,.18)"/><stop offset="100%" stop-color="rgba(200,75,36,0)"/>
+              </linearGradient>
+            </defs>
+            <path d="M12 18 C 95 22, 155 44, 220 52 S 285 62, 308 64 L 308 78 L 12 78 Z" fill="url(#gfill)"/>
+            <path d="M12 18 C 95 22, 155 44, 220 52 S 285 62, 308 64" fill="none" stroke="url(#gline)" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="12" cy="18" r="4.5" fill="#1A5E63"/><circle cx="155" cy="42" r="4.5" fill="#E09132"/><circle cx="308" cy="64" r="5.5" fill="#C84B24"/>
+            <text x="12" y="11" fill="#5A534A" font-size="10.5">v7/v8: 4.15</text>
+            <text x="128" y="33" fill="#1A5E63" font-size="10.5">v9: 3.995</text>
+            <text x="234" y="54" fill="#171412" font-size="11" font-weight="700">v10/v11: 3.908</text>
+          </svg>
+          <p>Improved from 4.15 (v7/v8) → 3.995 (v9) → <b>3.908</b> with 28,680 trainable SNAC audio-token embeddings.</p>
+        </div>
+
+        <div class="card bcard b-4">
+          <span class="kicker">Held-Out Kashmiri ASR Error</span>
+          <div class="big dal">9.7%</div>
+          <svg class="spark" viewBox="0 0 320 82" aria-label="CER comparison">
+            <rect x="0" y="10" width="210" height="15" rx="7.5" fill="#1A5E63"/>
+            <text x="218" y="21" fill="#171412" font-size="11" font-weight="700">Harud 9.7%</text>
+            <rect x="0" y="36" width="230" height="15" rx="7.5" fill="#D4BFA8"/>
+            <text x="238" y="47" fill="#5A534A" font-size="10.5">Yemberzal 10.6%</text>
+            <rect x="0" y="62" width="244" height="15" rx="7.5" fill="#E5DFD5"/>
+            <text x="252" y="73" fill="#8A8175" font-size="10.5">Studio 11.2%</text>
+          </svg>
+          <p>Lower is better. Outperforms both Yemberzal (10.6%) and the real studio speaker ASR floor (11.2%) on 50 unseen sentences.</p>
+        </div>
+
+        <div class="card bcard b-4">
+          <span class="kicker">Speaker Voice Match</span>
+          <div class="big">0.87</div>
+          <p><b>0.87 / 1.00</b> cosine voice similarity to real Kashmiri studio recordings, served live at near-lossless <b>Q8_0 (8-bit)</b> precision with <b>100% first-take reliability</b>.</p>
+        </div>
+
+        <div class="card bcard b-12">
+          <span class="kicker">Harud v11 + Omni-Kashmir Stack</span>
+          <div class="arch-list">
+            <div class="arch-item"><b><i class="adot" style="background:#C84B24"></i>Kimi-K3 (3T) Distilled Brain</b><span>Qwen3-4B distilled from open Kimi-K3 (loss 2.834 → 0.298) + 8 classic Kashmir books + Kashmiri Wikipedia.</span></div>
+            <div class="arch-item"><b><i class="adot" style="background:#1A5E63"></i>All Spoken Kashmiri Corpora</b><span>RASA Studio (upsampled 3×) + 61 IndicVoices Valley speakers + 3,504 new public HF spoken Kashmiri clips.</span></div>
+            <div class="arch-item"><b><i class="adot" style="background:#E09132"></i>Vocal-Isolated Singing Mode</b><span>Demucs htdemucs vocal stems from open Kashmiri folk songs, Wanwun &amp; Naat isolated under &lt;singing&gt;.</span></div>
+            <div class="arch-item"><b><i class="adot" style="background:#5A534A"></i>Q8_0 Cloud Synthesis</b><span>24 kHz SNAC neural audio codec + IndicTrans2 Kashmiri↔English, running 100% in the cloud.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Listen -->
+  <section class="band warm" id="listen">
+    <div class="wrap reveal">
+      <span class="eyebrow">Acoustic Showcase</span>
+      <h2>Listen</h2>
+      <p class="sub">Kashmiri proverbs from Kashmiri Wikipedia, a news headline, and expressive emotions — all synthesized by Harud.</p>
+      <div class="list" id="gallery"></div>
+      <div class="emos" id="emo" aria-label="Emotion samples"></div>
+    </div>
+  </section>
+
+  <!-- Compare -->
+  <section class="band" id="compare">
+    <div class="wrap reveal">
+      <div class="cmp-bar">
+        <div>
+          <span class="eyebrow">Held-Out Evaluation</span>
+          <h2 style="margin-bottom:4px">Compare</h2>
+          <p class="sub" style="margin-bottom:0">The exact same unseen sentences three ways: real studio speaker, Yemberzal, and Harud.</p>
+        </div>
+        <button type="button" class="chip" id="blind-toggle" aria-pressed="false">Blind test mode</button>
+      </div>
+      <div class="cmp" id="cmp"></div>
+    </div>
+  </section>
+
+  <!-- Voices -->
+  <section class="band warm" id="voices">
+    <div class="wrap reveal">
+      <span class="eyebrow">Valley-Wide Voice Library</span>
+      <h2>Voices</h2>
+      <p class="sub">Two studio voices, v11 folk singer &amp; HF studio voices, plus 61 Kashmiri speakers from across the Valley.</p>
+      <div class="vtools">
+        <input type="search" id="vsearch" class="vsearch" placeholder="Filter voices (e.g. Women, Budgam, 12)…" aria-label="Filter voices">
+        <div class="chips" id="vfilter" role="group" aria-label="Filter by group">
+          <button type="button" class="chip" data-g="all" aria-pressed="true">All</button>
+          <button type="button" class="chip" data-g="female" aria-pressed="false">Women</button>
+          <button type="button" class="chip" data-g="male" aria-pressed="false">Men</button>
+        </div>
+      </div>
+      <div id="vlist"></div>
+      <p class="credits">Harud v11 is a fine-tune of svara-tts (Apache-2.0) trained on RASA studio recordings (Bolbosh / GAASH Lab, CC BY 4.0), IndicVoices Kashmiri (AI4Bharat, CC BY 4.0), open Hugging Face Kashmiri speech corpora, and vocal-isolated open Kashmiri folk audio. Harud's brain runs Qwen3-4B-Instruct (Apache-2.0) distilled from open Kimi-K3 (3T) + classic Kashmir books + Kashmiri Wikipedia, paired with IndicTrans2 (AI4Bharat, MIT).</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-inner">
+    <div style="display:flex;align-items:center;gap:10px">
+      <img src="brand/harud-mark-small.svg" alt="" width="24" height="24">
+      <span>Harud ہَرُد · Kashmiri Neural Voice &amp; AI by Rolvard.</span>
+    </div>
+    <div>Harud v11 Q8_0 · Kimi-K3 Distilled Brain</div>
+  </div>
+</footer>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from "three";
+import * as KL from "./lib/kashlish.js";
+const $ = s => document.querySelector(s);
+const PLAY = '<svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg>', STOP = '<svg viewBox="0 0 16 16"><path d="M4 3h8v10H4z"/></svg>';
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- Scroll Reveal ---------- */
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+}, { threshold: 0.08 });
+document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+
+/* ---------- Audio Graph ---------- */
+const audio = new Audio(); audio.crossOrigin = "anonymous"; audio.preload = "auto";
+let actx = null, analyser = null, buf = null, freqBuf = null, playingBtn = null;
+const eqBars = [...document.querySelectorAll("#eq i")];
+function ensureAudioGraph(){
+  if (actx) return;
+  actx = new (window.AudioContext||window.webkitAudioContext)();
+  const src = actx.createMediaElementSource(audio);
+  analyser = actx.createAnalyser(); analyser.fftSize = 1024;
+  src.connect(analyser); analyser.connect(actx.destination);
+  buf = new Float32Array(analyser.fftSize);
+  freqBuf = new Uint8Array(analyser.frequencyBinCount);
+}
+function level(){
+  if (!analyser || audio.paused) return 0;
+  analyser.getFloatTimeDomainData(buf);
+  let s = 0; for (const v of buf) s += v * v;
+  return Math.sqrt(s / buf.length);
+}
+function updateEq(lv){
+  if (!eqBars.length) return;
+  if (!analyser || audio.paused) { eqBars.forEach((b, i) => b.style.height = `${5 + (i % 3) * 2}px`); return; }
+  analyser.getByteFrequencyData(freqBuf);
+  eqBars.forEach((b, i) => {
+    const v = freqBuf[3 + i * 5] / 255;
+    b.style.height = `${Math.max(5, Math.min(22, 5 + v * 19 + lv * 15))}px`;
+  });
+}
+function setBtn(b,on){ if(!b) return; b.classList.toggle("on",on); if (b.classList.contains("play")) b.innerHTML = on?STOP:PLAY; b.setAttribute("aria-pressed", on); }
+async function play(url, btn){
+  ensureAudioGraph(); if (actx.state==="suspended") await actx.resume();
+  if (playingBtn===btn && !audio.paused){ audio.pause(); setBtn(btn,false); playingBtn=null; return; }
+  setBtn(playingBtn,false); playingBtn=btn; setBtn(btn,true);
+  audio.src = url; try { await audio.play(); } catch(e){ setBtn(btn,false); playingBtn=null; }
+}
+audio.addEventListener("ended", ()=>{ setBtn(playingBtn,false); playingBtn=null; });
+function playBtn(url, label){ const b=document.createElement("button"); b.type="button"; b.className="play"; b.innerHTML=PLAY; b.setAttribute("aria-label",label); b.setAttribute("aria-pressed","false"); b.onclick=()=>play(url,b); return b; }
+
+/* ---------- Ambient Chinar & Dal Lake Acoustic Ribbons ---------- */
+const canvas = $("#stage");
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" }); } catch(e) { renderer = null; }
+if (renderer) {
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xFAF8F5);
+  scene.fog = new THREE.Fog(0xFAF8F5, 10, 26);
+
+  const cam = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 60);
+  cam.position.set(0, 1.4, 11.5);
+  scene.add(new THREE.HemisphereLight(0xFFFDF9, 0xF3EFE8, 1.4));
+  const dir = new THREE.DirectionalLight(0xFFF5E6, 1.1);
+  dir.position.set(4, 8, 6);
+  scene.add(dir);
+
+  const ribbons = [];
+  const specs = [
+    { col: 0xC84B24, op: 0.18, z: -1.8, y: 1.5, amp: 0.50, freq: 0.40, spd: 0.55, ph: 0.0 },
+    { col: 0xE09132, op: 0.16, z: -3.0, y: 1.0, amp: 0.62, freq: 0.34, spd: 0.45, ph: 1.4 },
+    { col: 0x1A5E63, op: 0.16, z: -4.2, y: 1.8, amp: 0.46, freq: 0.46, spd: 0.50, ph: 2.7 },
+    { col: 0xD4BFA8, op: 0.18, z: -5.4, y: 0.8, amp: 0.56, freq: 0.30, spd: 0.38, ph: 4.0 },
+  ];
+  specs.forEach(s => {
+    const geo = new THREE.PlaneGeometry(24, 2.5, 110, 8);
+    const mat = new THREE.MeshPhysicalMaterial({
+      color: s.col, roughness: 0.38, metalness: 0.04, clearcoat: 0.5,
+      transparent: true, opacity: s.op, side: THREE.DoubleSide, depthWrite: false
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(0, s.y, s.z);
+    mesh.rotation.x = -0.35;
+    mesh.userData = { ...s, base: new Float32Array(geo.attributes.position.array) };
+    scene.add(mesh);
+    ribbons.push(mesh);
+  });
+
+  function resize() {
+    const w = innerWidth, h = innerHeight;
+    renderer.setSize(w, h, false);
+    cam.aspect = w / h;
+    cam.updateProjectionMatrix();
+  }
+  addEventListener("resize", resize); resize();
+
+  let px = 0, py = 0, scrollNorm = 0;
+  addEventListener("pointermove", e => { px = e.clientX / innerWidth - 0.5; py = e.clientY / innerHeight - 0.5; }, { passive: true });
+  addEventListener("scroll", () => {
+    const maxS = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    scrollNorm = Math.min(1, scrollY / maxS);
+  }, { passive: true });
+
+  let last = performance.now(), smooth = 0, t = 0, cx = 0, cy = 0;
+  function frame(now) {
+    requestAnimationFrame(frame);
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (!reduce) t += dt;
+    const lv = level(); smooth = smooth * 0.7 + lv * 0.3;
+    updateEq(smooth);
+    cx += (px - cx) * 0.05; cy += (py - cy) * 0.05;
+
+    cam.position.x = cx * 0.8;
+    cam.position.y = 1.4 - cy * 0.4 - scrollNorm * 1.0;
+    cam.lookAt(0, 0.3 - scrollNorm * 0.7, -3.5);
+
+    if (!reduce) {
+      ribbons.forEach(r => {
+        const u = r.userData;
+        const pos = r.geometry.attributes.position;
+        const b = u.base;
+        const boost = 1 + smooth * 2.8;
+        for (let i = 0; i < pos.count; i++) {
+          const x = b[i*3], y = b[i*3+1];
+          const w1 = Math.sin(x * u.freq + t * u.spd + u.ph) * u.amp * boost;
+          const w2 = Math.cos(x * u.freq * 0.55 - t * u.spd * 0.7 + y * 0.7) * (u.amp * 0.45);
+          pos.setY(i, y + w1 + w2);
+          pos.setZ(i, Math.sin(x * 0.25 + t * 0.4 + u.ph) * 0.6);
+        }
+        pos.needsUpdate = true;
+        r.geometry.computeVertexNormals();
+      });
+    }
+    renderer.render(scene, cam);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- Voice Studio Console ---------- */
+const say=$("#say"), ks=$("#ks"), convert=$("#convert"), note=$("#convert-note"), statusEl=$("#status"), speak=$("#speak");
+let emotion="";
+const EMO={"":"Neutral",happy:"Happy",sad:"Sad",anger:"Angry",fear:"Afraid",surprise:"Surprised",disgust:"Disgusted",singing:"Singing (v11)"};
+const emoWrap=$("#emotions");
+Object.entries(EMO).forEach(([k,v])=>{
+  const b=document.createElement("button"); b.type="button"; b.className="chip" + (k==="singing" ? " sing" : "");
+  b.textContent=v; b.setAttribute("aria-pressed",k==="");
+  b.onclick=()=>{ emotion=k; emoWrap.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===b)); };
+  emoWrap.append(b);
+});
+function setStatus(t,err){ statusEl.textContent=t; statusEl.classList.toggle("err",!!err); }
+let convTimer=null, lastLatin="";
+say.addEventListener("input",()=>{
+  const v=say.value; const latin=/[A-Za-z]/.test(v);
+  if(!latin){ convert.classList.remove("on"); return; }
+  clearTimeout(convTimer); convTimer=setTimeout(async()=>{
+    if(v===lastLatin) return; lastLatin=v;
+    try{
+      await KL.loadIndex(); const j=KL.toKashmiri(v); ks.value=j.kashmiri; convert.classList.add("on");
+      const guessed=j.words.filter(w=>w.from==="letters").map(w=>w.in);
+      note.innerHTML = guessed.length ? `Read as Kashmiri. Spelled letter by letter, please check: <b>${guessed.map(g=>g.replace(/[<>&]/g,"")).join(", ")}</b>` : "Read as Kashmiri. Edit it if a word came out wrong.";
+    }catch(e){ setStatus("The Kashlish word list did not load. Reload the page and try again.",true); }
+  },350);
+});
+let lastAudioUrl = null;
+$("#console").addEventListener("submit", async e=>{
+  e.preventDefault();
+  if(/[A-Za-z]/.test(say.value) && !ks.value.trim()){
+    try{ await KL.loadIndex(); ks.value = KL.toKashmiri(say.value).kashmiri; convert.classList.add("on"); }catch(_){}
+  }
+  const text = (/[A-Za-z]/.test(say.value) ? ks.value : say.value).trim();
+  if(!text){ setStatus("Type something for Harud to say.",true); say.focus(); return; }
+  speak.disabled=true; speak.textContent="Speaking…"; setStatus("Harud v11 (Q8_0) is synthesizing your Kashmiri speech in the cloud…");
+  ensureAudioGraph(); if(actx.state==="suspended") await actx.resume();
+  try{
+    const r=await fetch("/api/say",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text,voice:$("#voice").value,emotion})});
+    if(!r.ok){ const j=await r.json().catch(()=>({error:"Harud could not speak that."})); throw new Error(j.error); }
+    const info=JSON.parse(r.headers.get("X-Harud-Info")||"{}");
+    if(lastAudioUrl) URL.revokeObjectURL(lastAudioUrl);
+    lastAudioUrl=URL.createObjectURL(await r.blob());
+    $("#outbar").style.display="flex";
+    $("#dl-btn").href=lastAudioUrl;
+    $("#replay-btn").onclick=()=>play(lastAudioUrl,$("#replay-btn"));
+    setStatus(`${info.seconds}s of Kashmiri speech, synthesized in ${info.took}s.`); play(lastAudioUrl,$("#replay-btn"));
+  }catch(err){ setStatus(err.message||"Harud could not speak that.",true); }
+  finally{ speak.disabled=false; speak.textContent="Speak"; }
+});
+$("#q").addEventListener("keydown", e=>{ if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); $("#askform").requestSubmit(); } });
+
+/* ---------- Ask Harud ---------- */
+const thread=$("#thread"), q=$("#q"), qlang=$("#qlang"), askbtn=$("#askbtn"), brainline=$("#brainline");
+const navDot=$("#nav-dot"), navBrainText=$("#nav-brain-text");
+const chatLog=[];
+function brainStatus(t,err){ brainline.textContent=t; brainline.classList.toggle("err",!!err); }
+(async()=>{
+  try{
+    const r=await fetch("/api/brain"); const j=await r.json();
+    if(!r.ok) throw new Error(j.error);
+    navDot.classList.add("ok");
+    navBrainText.textContent = "v11 Q8_0 · Live";
+    brainStatus(j.translator ? `Online (${j.model || "Omni-Kashmir Kimi-K3"}) · Harud v11 Q8_0 voice active.` : `Brain online (${j.model}), English-only.`);
+  }catch(e){
+    navDot.classList.add("err"); navBrainText.textContent="Brain Resting";
+    brainStatus(e.message||"The brain is resting right now.",true);
+  }
+})();
+$("#starters").querySelectorAll(".starter").forEach(b=>b.onclick=()=>{
+  q.value=b.dataset.q; qlang.value=b.dataset.lang; $("#askform").requestSubmit();
+});
+q.addEventListener("input",()=>{ if(/[\u0600-\u06FF]/.test(q.value)) qlang.value="ks"; });
+function addMsg(who, ksText, enText, meta){
+  const d=document.createElement("div"); d.className="msg "+who;
+  if(ksText){ const k=document.createElement("div"); k.className="ks"; k.lang="ks"; k.textContent=ksText; d.append(k); }
+  if(enText){ const e=document.createElement("div"); e.className=ksText?"en":""; e.textContent=enText; d.append(e); }
+  if(meta){ const m=document.createElement("div"); m.className="meta"; m.append(...meta); d.append(m); }
+  thread.append(d); d.scrollIntoView({block:"nearest",behavior:reduce?"auto":"smooth"}); return d;
+}
+async function speakText(text, btn){
+  btn.disabled=true; btn.textContent="Reading…";
+  try{
+    const r=await fetch("/api/say",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text,voice:$("#voice").value||"Kashmiri (Male)",emotion:""})});
+    if(!r.ok){ const j=await r.json().catch(()=>({})); throw new Error(j.error||"Harud could not read that."); }
+    play(URL.createObjectURL(await r.blob()), btn); btn.textContent="Play again";
+  }catch(e){ btn.textContent="Read aloud"; brainStatus(e.message,true); }
+  finally{ btn.disabled=false; }
+}
+$("#askform").addEventListener("submit", async e=>{
+  e.preventDefault(); const text=q.value.trim(); if(!text) return;
+  const lang=qlang.value; const isArabic=/[\u0600-\u06FF]/.test(text); addMsg("you", isArabic?text:"", isArabic?"":text);
+  chatLog.push({role:"user",content:text}); q.value=""; askbtn.disabled=true; askbtn.textContent="Thinking…";
+  brainStatus("Harud's Omni-Kashmir Kimi-K3 brain is thinking…");
+  ensureAudioGraph(); if(actx.state==="suspended") await actx.resume();
+  try{
+    let msgs=chatLog, sendLang=lang;
+    if(lang==="kashlish"){ await KL.loadIndex(); msgs=chatLog.map((m,i)=>i===chatLog.length-1?{...m,content:KL.toKashmiri(m.content).kashmiri}:m); sendLang="ks"; }
+    const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:msgs,lang:sendLang})});
+    const j=await r.json(); if(!r.ok) throw new Error(j.error);
+    chatLog.push({role:"assistant",content:j.kashmiri||j.english,english:j.english});
+    const btn=document.createElement("button"); btn.type="button"; btn.className="chip"; btn.textContent="Read aloud";
+    const took=document.createElement("span"); took.textContent=`answered in ${j.seconds.total}s`;
+    if(j.kashmiri){ btn.onclick=()=>speakText(j.kashmiri,btn); addMsg("harud", j.kashmiri, j.english, [btn,took]); if($("#autospeak").checked) speakText(j.kashmiri,btn); }
+    else addMsg("harud", "", j.english, [took]);
+    brainStatus(j.translated?"Ask another question.":"Translator not attached; English answer only.");
+  }catch(err){ chatLog.pop(); brainStatus(err.message||"The brain did not answer.",true); }
+  finally{ askbtn.disabled=false; askbtn.textContent="Ask"; }
+});
+
+/* ---------- Content (Listen & Blind Compare) ---------- */
+(async()=>{
+  const c=await (await fetch("media/content.json")).json();
+  const g=$("#gallery");
+  const items=[...c.proverbs.map(p=>({src:`media/gallery/${p.id}.mp3`,text:p.text,tag:"Proverb"})),
+    {src:"media/gallery/news.mp3",text:"اَز چھُ سۄنُک نرخ ہِندوستانس منٛز کھۆت۔",tag:"News"}];
+  for(const it of items){
+    const row=document.createElement("div"); row.className="li";
+    row.append(playBtn(it.src,"Play: "+it.tag));
+    const t=document.createElement("div"); t.className="ks"; t.lang="ks"; t.textContent=it.text; row.append(t);
+    const s=document.createElement("span"); s.className="tag"; s.textContent=it.tag; row.append(s); g.append(row);
+  }
+  const emo=$("#emo"); const lab=document.createElement("span"); lab.style.cssText="color:var(--ink-2);font-size:13.5px;margin-right:4px;font-weight:600"; lab.textContent="One sentence, five moods:"; emo.append(lab);
+  for(const [k,v] of [["neutral","Neutral"],["happy","Happy"],["sad","Sad"],["anger","Angry"],["surprise","Surprised"]]){
+    const b=document.createElement("button"); b.type="button"; b.className="chip"; b.textContent=v; b.onclick=()=>play(`media/gallery/emo_F_${k}.mp3`,b); emo.append(b);
+  }
+  const cmp=$("#cmp"), blindToggle=$("#blind-toggle");
+  let blind=false;
+  function renderCompare(){
+    cmp.innerHTML="";
+    for(const s of c.compare){
+      const row=document.createElement("div"); row.className="cmp-row";
+      const t=document.createElement("div"); t.className="ks"; t.lang="ks"; t.textContent=s.text; row.append(t);
+      const trio=document.createElement("div"); trio.className="trio";
+      const systems=[["real","Real speaker"],["yemberzal","Yemberzal"],["harud","Harud"]];
+      if(blind) systems.sort(()=>Math.random()-0.5);
+      systems.forEach(([k,l],idx)=>{
+        const b=document.createElement("button"); b.type="button";
+        b.textContent=blind ? `Sample ${String.fromCharCode(65+idx)}` : l;
+        if(!blind && k==="harud") b.classList.add("h");
+        b.onclick=()=>{ play(`media/compare/${s.id}_${k}.mp3`,b); if(blind){ b.textContent=`Sample ${String.fromCharCode(65+idx)} · ${l}`; if(k==="harud") b.classList.add("h"); } };
+        trio.append(b);
+      });
+      row.append(trio); cmp.append(row);
+    }
+  }
+  blindToggle.onclick=()=>{
+    blind=!blind;
+    blindToggle.setAttribute("aria-pressed", blind);
+    blindToggle.textContent=blind ? "Exit blind mode" : "Blind test mode";
+    renderCompare();
+  };
+  renderCompare();
+})();
+
+/* ---------- Voices ---------- */
+(async()=>{
+  const sel=$("#voice"), vl=$("#vlist"), vsearch=$("#vsearch"), vfilter=$("#vfilter");
+  let voices=[{tag:"Kashmiri (Male)",label:"Studio male",group:"studio",meta:"RASA studio recordings"},{tag:"Kashmiri (Female)",label:"Studio female",group:"studio",meta:"RASA studio recordings"}];
+  try{ voices=(await (await fetch("lib/voices.json")).json()).voices; }catch(e){ setStatus("The voice list did not load. Reload the page and try again.",true); }
+  const groups={studio:"Studio",female:"Women",male:"Men"};
+  for(const [gk,gl] of Object.entries(groups)){
+    const og=document.createElement("optgroup"); og.label=gl;
+    voices.filter(v=>v.group===gk).forEach(v=>{ const o=document.createElement("option"); o.value=v.tag; o.textContent=v.label; og.append(o); });
+    if(gk==="studio"){
+      [["Kashmiri (Singer)","Kashmiri Singer (v11 Folk/Kalam)"],["Kashmiri (HF Studio)","HF Studio Speaker (v11)"]].forEach(([val,lbl])=>{
+        const o=document.createElement("option"); o.value=val; o.textContent=lbl; og.append(o);
+      });
+    }
+    sel.append(og);
+  }
+  let activeGroup="all";
+  function renderVoices(){
+    vl.innerHTML="";
+    const term=(vsearch.value||"").trim().toLowerCase();
+    for(const [gk,gl] of Object.entries(groups)){
+      if(gk==="studio") continue;
+      if(activeGroup!=="all" && activeGroup!==gk) continue;
+      const list=voices.filter(v=>v.group===gk && (!term || (v.label+" "+v.meta+" "+gl).toLowerCase().includes(term)))
+        .sort((a,b)=>parseInt(a.label.split(" ")[1])-parseInt(b.label.split(" ")[1]));
+      if(!list.length) continue;
+      const h=document.createElement("div"); h.className="vgroup"; h.textContent=`${gl} (${list.length})`; vl.append(h);
+      const grid=document.createElement("div"); grid.className="voices";
+      list.forEach(v=>{
+        const file=v.tag.replace(/[()]/g,"").replace(/ /g,"_");
+        const d=document.createElement("div"); d.className="v";
+        d.append(playBtn(`media/voices/${file}.mp3`,"Play "+v.label));
+        const t=document.createElement("div"); t.innerHTML=`<b></b><small></small>`;
+        t.querySelector("b").textContent=v.label; t.querySelector("small").textContent=v.meta;
+        const u=document.createElement("button"); u.type="button"; u.className="use"; u.textContent="Use in Studio";
+        u.onclick=()=>{ sel.value=v.tag; $("#say").focus(); scrollTo({top:0,behavior:reduce?"auto":"smooth"}); };
+        t.append(u); d.append(t); grid.append(d);
+      });
+      vl.append(grid);
+    }
+  }
+  vfilter.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{
+    activeGroup=b.dataset.g;
+    vfilter.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===b));
+    renderVoices();
+  });
+  vsearch.addEventListener("input", renderVoices);
+  renderVoices();
+})();
+</script>
+</body>
+</html>
